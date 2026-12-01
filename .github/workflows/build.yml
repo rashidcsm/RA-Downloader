@@ -14,24 +14,32 @@ jobs:
         with:
           python-version: "3.10"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
       - name: Install Buildozer
         run: pip install --upgrade buildozer cython==0.29.36 virtualenv
 
       - name: Build APK
         shell: bash
-        run: buildozer android debug 2>&1 | tee build.log
+        run: |
+          java -version
+          buildozer android debug 2>&1 | tee build.log
 
       - name: Show errors
         if: failure()
         shell: bash {0}
         run: |
-          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' | awk '/Command failed/{exit} {print}' | tail -n 70 | cut -c1-250 > tail.txt
-          echo '### Lines before failure' >> $GITHUB_STEP_SUMMARY
+          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
+          grep -n -A12 -E "What went wrong|FAILURE|error:" clean.log | cut -c1-250 | tail -n 60 > tail.txt
+          echo '### Gradle errors' >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           cat tail.txt >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
