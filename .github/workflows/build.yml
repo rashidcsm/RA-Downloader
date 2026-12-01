@@ -23,7 +23,16 @@ jobs:
         run: pip install --upgrade buildozer cython==0.29.36 virtualenv
 
       - name: Build APK
-        run: buildozer android debug
+        shell: bash
+        run: buildozer android debug 2>&1 | tee build.log
+
+      - name: Show last log lines
+        if: failure()
+        run: |
+          echo '### Last 60 log lines' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 60 build.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
