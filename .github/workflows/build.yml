@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: buildozer android debug 2>&1 | tee build.log
 
-      - name:       - name: Show errors
+      - name: Show errors
         if: failure()
         run: |
           sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
