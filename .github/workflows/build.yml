@@ -28,16 +28,15 @@ jobs:
 
       - name: Show errors
         if: failure()
+        shell: bash {0}
         run: |
-          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
-          echo '### Error lines' >> $GITHUB_STEP_SUMMARY
+          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' | tail -n 80 | cut -c1-250 > tail.txt
+          echo '### Last lines' >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -n -i -E 'error|failed|exception|not found|no such|cannot|fatal' clean.log | tail -n 25 | cut -c1-300 >> $GITHUB_STEP_SUMMARY
+          cat tail.txt >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          echo '### Last 40 lines' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          tail -n 40 clean.log | cut -c1-300 >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat tail.txt
+          exit 0
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
