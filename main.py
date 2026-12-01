@@ -74,6 +74,7 @@ class RADownloader(App):
         self.cancel_flag = False
         self.start_time = 0
         self.custom_folder = None
+        self.silent_cancel = False
 
         if platform == "android":
             try:
@@ -129,6 +130,7 @@ class RADownloader(App):
         self.cancel_btn = Button(text="Cancel", disabled=True, on_release=self.cancel)
         brow.add_widget(self.dl_btn)
         brow.add_widget(self.cancel_btn)
+        brow.add_widget(Button(text="Refresh", on_release=self.refresh))
         root.add_widget(brow)
         root.add_widget(Label())  # spacer
         return root
@@ -191,6 +193,26 @@ class RADownloader(App):
     def cancel(self, *a):
         self.cancel_flag = True
         self.status.text = "Cancelling..."
+
+    def refresh(self, *a):
+        """Reset everything back to the initial state."""
+        running = self.dl_btn.disabled
+        if running:
+            # stop the running download; buttons re-enable when it has stopped
+            self.silent_cancel = True
+            self.cancel_flag = True
+        self.url.text = ""
+        self.spinner.text = RESOLUTIONS[0]
+        self.custom_folder = None
+        self.refresh_folder_label()
+        self.title_lbl.text = ""
+        self.bar.value = 0
+        self.pct.text = "0%"
+        self.l_speed.text = "Speed: --"
+        self.l_size.text = "Downloaded: --"
+        self.l_elapsed.text = "Time elapsed: --"
+        self.l_eta.text = "Time left: --"
+        self.status.text = "Stopping download..." if running else "Ready"
 
     def build_format(self, choice):
         # No ffmpeg on Android build: use single-file (progressive) formats.
@@ -258,7 +280,11 @@ class RADownloader(App):
         self.reset_buttons()
 
     def cancelled(self):
-        self.status.text = "Cancelled."
+        if self.silent_cancel:
+            self.silent_cancel = False
+            self.status.text = "Ready"
+        else:
+            self.status.text = "Cancelled."
         self.reset_buttons()
 
     def fail(self, msg):
