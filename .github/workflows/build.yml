@@ -26,7 +26,18 @@ jobs:
         shell: bash
         run: buildozer android debug 2>&1 | tee build.log
 
-      - name: Show last log lines
+      - name:       - name: Show errors
+        if: failure()
+        run: |
+          sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v '^#' > clean.log
+          echo '### Error lines' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -n -i -E 'error|failed|exception|not found|no such|cannot|fatal' clean.log | tail -n 25 | cut -c1-300 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo '### Last 40 lines' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 40 clean.log | cut -c1-300 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
         if: failure()
         run: |
           echo '### Last 60 log lines' >> $GITHUB_STEP_SUMMARY
