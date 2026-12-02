@@ -4,7 +4,7 @@ package.name = radownloader
 package.domain = org.ra
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
-version = 1.01.12.26
+version = 1.0
 requirements = python3==3.11.5,hostpython3==3.11.5,kivy==2.3.0,yt-dlp,certifi,openssl,sqlite3
 orientation = portrait
 fullscreen = 0
