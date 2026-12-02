@@ -18,6 +18,13 @@ from kivy.uix.textinput import TextInput
 from kivy.utils import platform
 
 RESOLUTIONS = ["Best available", "1080p", "720p", "480p", "360p", "240p", "Audio only"]
+APP_VERSION = "V1.01.12.26"
+ABOUT_TEXT = (
+    "RA Downloader\n\n"
+    "Developed By\nMd Rashidul Alam\n"
+    "Station Master Gr-3,\nChattogram.\n\n"
+    "Version: " + APP_VERSION
+)
 
 
 class Cancelled(Exception):
@@ -132,6 +139,11 @@ class RADownloader(App):
         brow.add_widget(self.cancel_btn)
         brow.add_widget(Button(text="Refresh", on_release=self.refresh))
         root.add_widget(brow)
+
+        footer = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
+        footer.add_widget(Button(text="About", size_hint_x=None, width=dp(100), on_release=self.show_about))
+        footer.add_widget(Label(text="Version: " + APP_VERSION, font_size=sp(13)))
+        root.add_widget(footer)
         root.add_widget(Label())  # spacer
         return root
 
@@ -193,6 +205,17 @@ class RADownloader(App):
     def cancel(self, *a):
         self.cancel_flag = True
         self.status.text = "Cancelling..."
+
+    def show_about(self, *a):
+        box = BoxLayout(orientation="vertical", padding=dp(12), spacing=dp(10))
+        lbl = Label(text=ABOUT_TEXT, halign="center", valign="middle", font_size=sp(17))
+        lbl.bind(size=lambda w, s: setattr(w, "text_size", (s[0], None)))
+        box.add_widget(lbl)
+        close = Button(text="Close", size_hint_y=None, height=dp(48))
+        box.add_widget(close)
+        pop = Popup(title="About", content=box, size_hint=(0.9, 0.55))
+        close.bind(on_release=pop.dismiss)
+        pop.open()
 
     def refresh(self, *a):
         """Reset everything back to the initial state."""
